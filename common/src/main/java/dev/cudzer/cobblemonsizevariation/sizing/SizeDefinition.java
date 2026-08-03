@@ -14,7 +14,7 @@ public class SizeDefinition {
 				Codec.STRING.fieldOf(                 "minSizeModifier").forGetter(s -> s.minSizeModifier),
 				Codec.STRING.fieldOf(                 "maxSizeModifier").forGetter(s -> s.maxSizeModifier),
 				Codec.STRING.optionalFieldOf(         "averageSize", "1.0"          ).forGetter( s -> s.averageSize ),
-				Codec.STRING.optionalFieldOf(         "standardDeviation", "0.65"  ).forGetter( s -> s.standardDeviation ),
+				Codec.STRING.optionalFieldOf(         "standardDeviation", "0.565"  ).forGetter( s -> s.standardDeviation ),
 				Codec.STRING.optionalFieldOf(         "SDPowerExponent", "1.0" ).forGetter( s -> s.SDPowerExponent ),
 				Codec.STRING.optionalFieldOf(         "SDPowerScale", "1.0" ).forGetter( s -> s.SDPowerScale ),
 				Codec.FLOAT.listOf().optionalFieldOf( "distribution_graph", Collections.emptyList() ).forGetter(s -> s.distributionGraph),
