@@ -19,18 +19,18 @@ import java.util.Map;
  */
 @Mixin(RecipeManager.class)
 public class RecipeBlockerMixin{
-    @Inject(
-            method = "apply(Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V",
-            at = @At("HEAD")
-    )
-    private void csv$disableRecipes(Map<ResourceLocation, JsonObject> map,
-                                    ResourceManager manager,
-                                    ProfilerFiller profiler,
-                                    CallbackInfo ci) {
-        if (!ModConfig.enableEssenceRecipes) {
-            map.keySet().removeIf(id -> id.getNamespace().equals("cobblemonsizevariation"));
-
-            CobblemonSizeVariation.LOGGER.info("[CSV] Removed all cobblemonsizevariation recipes because enableRecipes=false.");
-        }
-    }
+	@Inject(
+			method = "apply(Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V",
+			at = @At("HEAD")
+	)
+	private void csv$disableRecipes(Map<ResourceLocation, JsonObject> map,
+									ResourceManager manager,
+									ProfilerFiller profiler,
+									CallbackInfo ci) {
+		if( !ModConfig.enableEssenceRecipes || !ModConfig.enableEssences ) {
+			map.keySet().removeIf(id -> id.getNamespace().equals("cobblemonsizevariation"));
+			// put string
+			CobblemonSizeVariation.LOGGER.info( "[CSV] Removed cobblemonsizevariation recipes (enableEssenceRecipes={} enableEssences={}).", ModConfig.enableEssenceRecipes, ModConfig.enableEssences );
+		}
+	}
 }

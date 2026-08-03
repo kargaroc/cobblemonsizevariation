@@ -18,6 +18,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 
+import dev.architectury.event.events.common.PlayerEvent;
+
 import java.util.Objects;
 import java.util.Random;
 
@@ -31,8 +33,16 @@ public class ModEvents {
         CobblemonEvents.STARTER_CHOSEN.subscribe(Priority.NORMAL, ModEvents::onStarterChosen);
         CobblemonEvents.FOSSIL_REVIVED.subscribe(Priority.NORMAL, ModEvents::onFossilRevived);
         CobblemonEvents.RIDE_EVENT_PRE.subscribe(Priority.NORMAL, ModEvents::onAttemptRide);
+        
+        PlayerEvent.PLAYER_JOIN.register( ModEvents::onPlayerJoin );
     }
-
+    
+    private static void onPlayerJoin( ServerPlayer player ) {
+		if( !ModConfig.enableEssences ) {
+			player.sendSystemMessage( Component.literal( "[CobblemonSizeVariations] Essence items are disabled on this server." ) );
+		}
+	}
+    
     private static void onCobblemonSpawn(SpawnEvent<PokemonEntity> event){
         resizer(event.getEntity().getPokemon(), null, false);
     }
@@ -82,7 +92,7 @@ public class ModEvents {
     }
 
     private static void resizer(Pokemon pokemon, ServerPlayer player, boolean requireClientUpdate){
-        if(canModifySize()){
+        if( canModifySize() ) {
             double sizeModifier;
             var customSize = CustomSizeDataManager.getCustomSizeFile(pokemon.getSpecies());
             if(customSize == null){
@@ -94,9 +104,12 @@ public class ModEvents {
                 sizeModifier = CobblemonSizeVariation.SIZER.getSize(customSize.getMinSize(), customSize.getMaxSize());
                 pokemon.setScaleModifier((float)sizeModifier);
             }
-            if(requireClientUpdate){
-                CobblemonSizeVariation.platform.getNetworkManager().sendPacketToPlayer(Objects.requireNonNull(player), new SizeChangedPacket(() -> pokemon, sizeModifier));
+            if( requireClientUpdate ) {
+				if( player != null ) {
+					CobblemonSizeVariation.platform.getNetworkManager().sendPacketToPlayer( player, new SizeChangedPacket( () -> pokemon, sizeModifier ) );
+				}
             }
         }
     }
 }
+
